@@ -18,9 +18,16 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The gate: typecheck · test · build · e2e. Runs on push and every PR.
-  test:
-    runs-on: ubuntu-24.04
+  # typecheck, test, build and e2e: the shared flywheel gate (github.com/Chartres/flywheel-ci).
+  gate:
+    uses: Chartres/flywheel-ci/.github/workflows/web-gate.yml@main
+    secrets: inherit
+
+  # The Pages artifact. PAGES_BASE is a repo variable: '/epso-kviz/' while on github.io,
+  # unset once the custom domain is live.
+  site:
+    needs: gate
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,18 +35,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - name: Build
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - run: npx playwright install --with-deps chromium
-      - name: E2E (Playwright)
-        run: npm run e2e
-      # e2e rebuilds dist at '/', so the Pages build comes last. PAGES_BASE is a repo
-      # variable: '/epso-kviz/' while on github.io, unset once the custom domain is live.
       - name: Build for Pages
         run: npm run build
         env:
@@ -56,9 +51,9 @@ jobs:
 
   # Deploy only from a push to main — never from a PR.
   deploy:
-    needs: test
+    needs: site
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write # the release tag below
       pages: write
