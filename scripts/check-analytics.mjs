@@ -1,9 +1,16 @@
 #!/usr/bin/env node
-// Analytics bundle guard — run it in the deploy job right before the upload, on the exact dist that ships:
+// Analytics bundle guard — vendor as scripts/check-analytics.mjs and run it in
+// the deploy job right before the upload, on the exact dist that ships:
+//
 //   - run: node scripts/check-analytics.mjs dist # flywheel:analytics-guard
-// Fails the deploy when the built JS carries no Supabase URL, i.e. the build ran without VITE_SUPABASE_URL.
+//
+// Fails the deploy when the built JS carries no Supabase URL, i.e. the build
+// ran without VITE_SUPABASE_URL. zbrojni-kviz's e2e step rebuilt dist without
+// the secrets and that build was deployed: no events from 6 Jul to 19 Oct.
+// The flywheel fleet audit flags deploy workflows without this step.
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 function jsFiles(dir) {
@@ -16,9 +23,10 @@ function jsFiles(dir) {
   return out;
 }
 
-// A real project URL, not supabase-js's own '*.supabase.co' host pattern, which every
-// bundle carries (local fix; the flywheel kit's plain includes() always passed here).
-export const hasProjectUrl = (js) => /https:\/\/[a-z0-9-]+\.supabase\.co/.test(js);
+// A project URL, not the bare '.supabase.co': supabase-js itself carries '*.supabase.co'
+// (its allowed-hosts list), which would pass a build that has no config.
+// Exported for src/platform/check-analytics.test.ts (local to epso-kviz).
+export const hasProjectUrl = (js) => /https:\/\/[a-z0-9]+\.supabase\.co/.test(js);
 
 export function bundleHasAnalytics(dir) {
   const files = jsFiles(dir);

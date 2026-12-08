@@ -21,7 +21,7 @@ npm run typecheck   # tsc -b --noEmit
 npm test            # vitest run
 npm run e2e         # playwright test (builds + previews on :4173, writes shots to e2e/shots/)
 ```
-Gate: typecheck · test · build must pass (CI is `.github/workflows/deploy.yml`, shaped after
+Gate: typecheck · test · build must pass (CI is `.github/workflows/ci.yml`, stamped from
 `docs/standards/ci.template.yml`). Block only on these; e2e also runs in CI on every PR.
 
 ## Run / verify a change in the real app
@@ -41,7 +41,7 @@ persona with evidence, or the backlog with a `persona:?` tag.
 
 ## Release (the finish line — produces a storefront link)
 - **Web** → GitHub Pages at `https://epsokviz.dravec.org` (`public/CNAME`). Deploy is automatic
-  on push to `main` via `.github/workflows/deploy.yml`. Platform env for the build:
+  on push to `main` via `.github/workflows/ci.yml`. Platform env for the build:
   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (repo secrets; no-op locally/in tests).
 - Search visibility: the build prerenders static pages (AI Act articles, other EU acts, questions by category,
   the test guide) plus `sitemap.xml` and `llms.txt` (`scripts/prerender.ts`). After a deploy that
