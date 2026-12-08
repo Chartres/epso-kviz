@@ -122,8 +122,9 @@ export function QuestionCard({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
-      // A focused button or link (End, Bookmark, Next) keeps its own Enter and Space.
-      const onControl = e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement
+      // A focused button or link (End, Bookmark, Next) keeps its own Enter and Space. A disabled
+      // button (the option just answered, before the browser moves focus off it) has none.
+      const onControl = (e.target instanceof HTMLButtonElement && !e.target.disabled) || e.target instanceof HTMLAnchorElement
       if (!optionsVisible) {
         // Form A: Enter or Space shows the options. B and C have their own control.
         if (onControl) return
