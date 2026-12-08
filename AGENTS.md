@@ -38,6 +38,7 @@ early → waits on home (Pokračovat / Nový trénink) → resumes at the first 
 walks the ones no other spec covers and writes `e2e/shots/persona-*.png`. A feature is buildable
 only when it names the persona journey it serves and the step it improves. No match → a new
 persona with evidence, or the backlog with a `persona:?` tag.
+`FOUNDER-CASES.md` lists real cases with known answers; sweeps and release candidates check them.
 
 ## Release (the finish line — produces a storefront link)
 - **Web** → GitHub Pages at `https://epsokviz.dravec.org` (`public/CNAME`). Deploy is automatic
