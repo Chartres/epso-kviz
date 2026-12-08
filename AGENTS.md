@@ -33,6 +33,12 @@ mode (30 q, 40-min timer) → results with per-category breakdown and mistake re
 early → waits on home (Pokračovat / Nový trénink) → resumes at the first unanswered question
 (`src/domain/round.ts`, `e2e/unfinished-round.spec.ts`).
 
+## Personas and the feature gate
+`docs/PERSONAS.md` holds the persona journeys (P1–P7) and where each runs; `e2e/personas.spec.ts`
+walks the ones no other spec covers and writes `e2e/shots/persona-*.png`. A feature is buildable
+only when it names the persona journey it serves and the step it improves. No match → a new
+persona with evidence, or the backlog with a `persona:?` tag.
+
 ## Release (the finish line — produces a storefront link)
 - **Web** → GitHub Pages at `https://epsokviz.dravec.org` (`public/CNAME`). Deploy is automatic
   on push to `main` via `.github/workflows/deploy.yml`. Platform env for the build:
