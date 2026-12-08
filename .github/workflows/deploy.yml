@@ -29,8 +29,8 @@ jobs:
     needs: gate
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -45,7 +45,7 @@ jobs:
       # be sent). Fork and Dependabot PRs get no secrets, so they skip it; nothing rebuilds dist after this.
       - if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
         run: node scripts/check-analytics.mjs dist # flywheel:analytics-guard
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -63,11 +63,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       # FLYWHEEL-STANDARD §5: tag the deployed commit deploy-<yyyy-mm-dd>[-n] (UTC). Same logic as
       # flywheel scripts/release-tag.sh deploy; never moves a tag, a re-run adds none. A tag pushed
       # with GITHUB_TOKEN triggers no workflow.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tag the deployed commit
         run: |
           remote=$(git ls-remote --tags origin)
