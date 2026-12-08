@@ -176,6 +176,17 @@ describe('QuestionCard — question first', () => {
     expect(onAnswer).toHaveBeenCalledWith('b')
   })
 
+  // Clicking an option disables it, and Chromium moves focus off a disabled button only at the
+  // next frame: an Enter before that lands on the disabled option and was ignored as "a control's
+  // own Enter" (keyboard-next e2e, red on main 8 Dec 2026).
+  it('Enter on the just-answered (disabled) option moves to the next question', () => {
+    const { onNext } = setup({ chosen: 'b' })
+    const picked = screen.getByRole('button', { name: /Data drift/ })
+    expect(picked).toBeDisabled()
+    picked.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(onNext).toHaveBeenCalledTimes(1)
+  })
+
   it('A: Enter shows the options and focus moves to them', async () => {
     setup({ questionFirst: 'a' })
     await userEvent.keyboard('{Enter}')
