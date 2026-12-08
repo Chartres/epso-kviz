@@ -36,6 +36,15 @@ describe('prerendered site', () => {
     expect(page('/ai-act/')!.body).toContain('/ai-act/article-99/')
   })
 
+  it('links an article page and an act page to a practice round of their own questions', () => {
+    for (const path of ['/ai-act/article-99/', '/acts/dsa/']) {
+      const p = page(path)!
+      const ids = [...p.body.matchAll(/<article class="q" id="q(\d+)"/g)].map((m) => m[1])
+      expect(ids.length).toBeGreaterThan(0)
+      expect(p.body).toContain(`href="/?q=${ids.join(',')}"`)
+    }
+  })
+
   it('gives an inserted article (4a) its own page instead of filing it under Article 4', () => {
     const cites4a = ALL_QUESTIONS.filter((q) => q.verified && q.sources?.some((c) => /AI Act Art 4a/.test(c.ref)))
     if (cites4a.length) {

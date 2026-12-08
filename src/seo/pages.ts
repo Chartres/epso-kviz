@@ -102,6 +102,10 @@ function quizLd(name: string, qs: readonly Question[], path: string, input: Site
 
 const cta = `<p class="cta"><a href="/">Practise with spaced repetition, a 30-question timed mock and your likely-score range →</a></p>`
 
+/** A page's own questions as a practice round in the trainer (`?q=` is read by `linkedIds`). */
+const ctaFor = (qs: readonly Question[]) =>
+  `<p class="cta"><a href="/?q=${qs.map((q) => q.id).join(',')}">Practise ${qs.length === 1 ? 'this question' : `these ${qs.length} questions`} in the trainer →</a></p>`
+
 function articlePages(input: SiteInput): Page[] {
   const byArticle = new Map<string, { qs: Question[]; passages: Citation[] }>()
   for (const q of input.questions) {
@@ -139,7 +143,7 @@ function articlePages(input: SiteInput): Page[] {
         passages.map((c) => passageHtml(c, input)).join('') +
         `<h2>Practice questions</h2>` +
         qs.map((q, i) => questionHtml(q, i + 1, input)).join('') +
-        cta,
+        ctaFor(qs),
       jsonLd: [quizLd(title, qs, path, input)],
     }
   })
@@ -202,7 +206,7 @@ function actPages(input: SiteInput): Page[] {
         sorted.map((c) => passageHtml(c, input)).join('') +
         `<h2>Practice questions</h2>` +
         qs.map((q, i) => questionHtml(q, i + 1, input)).join('') +
-        cta,
+        ctaFor(qs),
       jsonLd: [quizLd(title, qs, path, input)],
     }
   })

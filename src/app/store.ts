@@ -73,7 +73,7 @@ export type Action =
   | { type: 'setSearch'; search: string }
   | { type: 'setQuestionFirst'; mode: QuestionFirstMode }
   | { type: 'startLesson'; rng: Rng }
-  | { type: 'startPractice'; rng: Rng }
+  | { type: 'startPractice'; rng: Rng; ids?: number[] }
   | { type: 'startReview'; rng: Rng; ids?: number[] }
   | { type: 'startBookmarks'; rng: Rng }
   | { type: 'startExam'; rng: Rng; now: number }
@@ -86,6 +86,16 @@ export type Action =
   | { type: 'setCommonplace'; citation: Citation; id: number; on: boolean; now: number }
   | { type: 'goMenu' }
   | { type: 'navigate'; view: TabView | 'verbal' | 'numerical' | 'abstract' }
+
+function questionsFor(ids: number[]): Question[] {
+  return ids.map((id) => getQuestion(id)).filter((q): q is Question => q !== undefined)
+}
+
+/** Question ids from a static page's link into the trainer: `/?q=12,34`. */
+export function linkedIds(search: string): number[] {
+  const raw = new URLSearchParams(search).get('q') ?? ''
+  return raw.split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0)
+}
 
 function begin(state: AppState, mode: Mode, session: SessionState): AppState {
   return {
@@ -139,19 +149,20 @@ function step(state: AppState, action: Action): AppState {
       )
 
     case 'startPractice': {
-      const qs = buildPractice(
-        { categories: state.selectedCategories, search: state.search },
-        action.rng,
-        state.progress,
-      )
+      // ids: a static page's own questions (`/?q=`); otherwise the selected categories.
+      const qs = action.ids
+        ? questionsFor(action.ids)
+        : buildPractice(
+            { categories: state.selectedCategories, search: state.search },
+            action.rng,
+            state.progress,
+          )
       return begin(state, 'practice', createSession(qs))
     }
 
     case 'startReview': {
       // ids: one round's mistakes (results screen); otherwise the global review queue.
-      const qs = action.ids
-        ? action.ids.map((id) => getQuestion(id)).filter((q): q is Question => q !== undefined)
-        : reviewQuestions(state.progress)
+      const qs = action.ids ? questionsFor(action.ids) : reviewQuestions(state.progress)
       return begin(state, 'review', createSession(qs))
     }
 
