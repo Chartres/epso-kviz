@@ -112,12 +112,12 @@ An engineer who read the AI Act when it came out. The Digital Omnibus on AI (Reg
   1. Search → `/ai-act/article-113/`.
   2. Reads "2 December 2027 as regards AI systems classified as high-risk pursuant to Article
      6(2) and Annex III", quoted from the Omnibus with its EUR-Lex link.
-  3. **Practise with spaced repetition…** → home → **Practice** → **AI Act & Governance** →
-     answers a question.
+  3. **Practise these 7 questions in the trainer →** → a practice round of the questions that
+     cite Article 113 → answers one.
 - **Done:** his dates are current, and he is practising the category he trusted least.
-- **Gap:** the link from the article page lands on home, not on the 7 questions that cite
-  Article 113. He has to find the category himself. Candidate for a deep link; build it only
-  with this journey named.
+- **Fixed 8 Dec 2026:** the link used to land on home, and he had to find the category himself.
+  Article and act pages now link to `/?q=<ids>`, which opens a practice round of that page's
+  questions (`linkedIds`, `src/app/store.ts`).
 
 ## P6 · Eva — a policy officer in the engineering category
 
@@ -160,7 +160,7 @@ the 23 other official languages; hers is French.
 | P2 Lucie | unseen-first mock → ranking + likely range | `e2e/exam-unseen.spec.ts`, `e2e/readiness.spec.ts` |
 | P3 Marek | cited passage → commonplace book | `e2e/quiz.spec.ts`, `e2e/commonplace.spec.ts`, `e2e/guide-layout.spec.ts` |
 | P4 Jana | reasoning tests in CS/SK | `e2e/verbal.spec.ts`, `e2e/numerical.spec.ts`, `e2e/abstract.spec.ts` |
-| P5 Ondřej | search → article 113 → governance practice | `e2e/personas.spec.ts` (shots `persona-ondrej-*`), `e2e/seo.spec.ts` |
+| P5 Ondřej | search → article 113 → its questions in the trainer | `e2e/personas.spec.ts` (shots `persona-ondrej-*`), `e2e/seo.spec.ts` |
 | P6 Eva | engineering category drill | `e2e/personas.spec.ts` (shot `persona-eva-*`) |
 | P7 Claire | field MCQ in French | gap, not automated |
 

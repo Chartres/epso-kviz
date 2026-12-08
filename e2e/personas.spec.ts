@@ -19,13 +19,12 @@ test('P5 Ondřej: learned the AI Act in 2024 — checks the Omnibus dates from a
   await expect(page.getByRole('link', { name: /Digital Omnibus on AI, Art 1\(40\)/ }).first()).toHaveAttribute('href', /eur-lex\.europa\.eu\/eli\/reg\/2026\/1744/)
   await page.screenshot({ path: 'e2e/shots/persona-ondrej-article-113.png' })
 
-  // Into the trainer: the link lands on home (not on this article's questions; see PERSONAS.md P5).
-  await page.getByRole('link', { name: /^Practise with spaced repetition/ }).click()
-  await expect(page.getByRole('heading', { name: 'EPSO AI Field Trainer' })).toBeVisible()
-  await page.getByRole('button', { name: 'Practice', exact: true }).click()
-  await page.getByRole('button', { name: /AI Act & Governance/ }).click()
-  await page.getByRole('button', { name: 'Start practicing' }).click()
-  await expect(page.getByText(/^01 \/ \d+$/)).toBeVisible()
+  // Into the trainer: the link opens a round of this article's questions, and only those.
+  const stems = (await page.locator('article.q h3').allInnerTexts()).map((t) => t.replace(/^\d+\.\s*/, '').trim())
+  await page.getByRole('link', { name: `Practise these ${stems.length} questions in the trainer →` }).click()
+  await expect(page.getByText(new RegExp(`^01 / ${stems.length}$`))).toBeVisible()
+  expect(stems).toContain((await page.locator('h2').first().innerText()).trim())
+  expect(new URL(page.url()).search).toBe('')
   await page.locator('button[data-state="idle"]').first().click()
   await expect(page.locator('button[data-state="correct"]')).toBeVisible()
   await page.screenshot({ path: 'e2e/shots/persona-ondrej-governance-answer.png', fullPage: true })

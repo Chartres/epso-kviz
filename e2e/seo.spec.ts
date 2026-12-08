@@ -26,7 +26,7 @@ test('an EU act page beyond the AI Act is readable without JavaScript at 390 px'
   await expect(page.getByRole('heading', { level: 1, name: 'GDPR' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'The text' })).toBeVisible()
   await expect(page.getByText(/^Answer: [A-D]$/).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: /Practise with spaced repetition/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Practise these \d+ questions in the trainer/ })).toHaveAttribute('href', /^\/\?q=\d+(,\d+)+$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await page.screenshot({ path: 'e2e/shots/seo-act-phone.png', fullPage: false })
 })

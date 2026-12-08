@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { reducer, initialState, type AppState } from './store'
+import { reducer, initialState, linkedIds, type AppState } from './store'
 import { makeRng } from '@/domain/rng'
 import { emptyProgress, recordAnswer, statFor } from '@/domain/progress'
 import { currentQuestion, score } from '@/domain/session'
@@ -18,6 +18,18 @@ describe('app store', () => {
     expect(s.mode).toBe('practice')
     expect(s.session?.questions.length).toBe(byCategory('EU Digital Policy & Strategy').length)
     expect(s.session?.questions.every((q) => q.cat === 'EU Digital Policy & Strategy')).toBe(true)
+  })
+
+  it('starts practice on the given questions (a static page\'s deep link)', () => {
+    let s = start()
+    s = reducer(s, { type: 'startPractice', rng: makeRng(1), ids: [1041, 999999] })
+    expect(s.mode).toBe('practice')
+    expect(s.session?.questions.map((q) => q.id)).toEqual([1041])
+  })
+
+  it('reads the deep link ids from the query string', () => {
+    expect(linkedIds('?q=1041,7,x')).toEqual([1041, 7])
+    expect(linkedIds('')).toEqual([])
   })
 
   it('answering records to the session and to progress', () => {

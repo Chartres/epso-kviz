@@ -6,7 +6,8 @@ import {
   useRef,
   type ReactNode,
 } from 'react'
-import { reducer, initialState, type AppState, type Action } from './store'
+import { reducer, initialState, linkedIds, type AppState, type Action } from './store'
+import { makeRng, timeSeed } from '@/domain/rng'
 import { loadProgress, saveProgress } from '@/domain/storage'
 import { loadSettings, saveSettings } from '@/domain/settings'
 import { loadRound, saveRound } from '@/domain/round'
@@ -24,12 +25,17 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    ...initialState(),
-    progress: loadProgress(),
-    settings: loadSettings(),
-    unfinished: loadRound(),
-  }))
+  const [state, dispatch] = useReducer(reducer, undefined, () => {
+    const s: AppState = {
+      ...initialState(),
+      progress: loadProgress(),
+      settings: loadSettings(),
+      unfinished: loadRound(),
+    }
+    // A static page's "Practise these questions" link (`/?q=`) opens straight into them.
+    const ids = linkedIds(location.search)
+    return ids.length ? reducer(s, { type: 'startPractice', rng: makeRng(timeSeed()), ids }) : s
+  })
   const { user } = useAuth()
 
   // Always-current ref so the sign-in sync effect captures the latest progress,
@@ -42,9 +48,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Prevents debounced save from overwriting cloud with unmerged local data.
   const syncInFlightRef = useRef(false)
 
-  // Track app open once on mount.
+  // Track app open once on mount. A deep-linked round drops `?q=` so a reload lands on home.
   useEffect(() => {
     track('app_open')
+    if (linkedIds(location.search).length) {
+      track('start_practice', { from: 'page_link', question_first: state.settings.questionFirst })
+      history.replaceState(null, '', location.pathname)
+    }
   }, [])
 
   // Persist progress locally whenever it changes (offline-first source of truth).
