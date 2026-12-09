@@ -6,4 +6,6 @@ kind: web
 lang: cs
 license: MIT
 name: EPSO AI Field Trainer
+omit:
+- privacy-page
 slug: epso-kviz
