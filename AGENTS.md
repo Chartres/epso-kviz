@@ -41,9 +41,11 @@ persona with evidence, or the backlog with a `persona:?` tag.
 `FOUNDER-CASES.md` lists real cases with known answers; sweeps and release candidates check them.
 
 ## Release (the finish line — produces a storefront link)
-- **Web** → GitHub Pages at `https://epsokviz.dravec.org` (`public/CNAME`). Deploy is automatic
-  on push to `main` via `.github/workflows/ci.yml`. Platform env for the build:
-  `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (repo secrets; no-op locally/in tests).
+- **Web** → Cloudflare Pages project `epsokviz` at `https://epsokviz.dravec.org`, connected by the
+  hub's `connect-pages` workflow. Cloudflare builds and deploys every push to `main` itself; every PR
+  gets a preview URL (`<hash>.epsokviz.pages.dev`, which the signals client does not count).
+  Platform env for the build (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION=22`)
+  lives on the Cloudflare project; CI keeps the repo secrets for the gate (no-op locally/in tests).
 - Search visibility: the build prerenders static pages (AI Act articles, other EU acts, questions by category,
   the test guide) plus `sitemap.xml` and `llms.txt` (`scripts/prerender.ts`). After a deploy that
   changes them, run `node scripts/indexnow.mjs --submit` and log it in flywheel
