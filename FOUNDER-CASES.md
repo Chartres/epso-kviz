@@ -1,6 +1,6 @@
 # Founder cases
 
-Real situations with known right answers. Every sweep and release candidate checks them. Drafted 2026-12-08 from merged PRs and Pavol's decisions in docs/SIGNATURE.md; none is confirmed yet. A row becomes binding when Pavol marks it confirmed, and changes only with a written reason.
+Real situations with known right answers. Every sweep and release candidate checks them. Drafted 2026-12-08 from merged PRs and Pavol's decisions in docs/SIGNATURE.md; rows 1, 4 and 5 were confirmed on 2026-12-09 (checkpoint-0912 card 21); the rest are drafts. A row becomes binding when Pavol marks it confirmed, and changes only with a written reason.
 
 Pavol is the first user: he sits EPSO/AD/430/26, field 1 (Artificial Intelligence), and his study plan has a daily 12-question lesson here (vault think/epso-study-plan.md).
 
