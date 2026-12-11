@@ -33,7 +33,7 @@ test('a lesson left at 8 of 12 waits on home and resumes at question 9', async (
   await expect(page.getByRole('button', { name: 'Pokračovat' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nový trénink' })).toBeVisible()
   await expect(page.getByTestId('stat-answered')).toHaveText('8')
-  await expect(page.getByLabel('0 days streak')).toBeVisible()
+  await expect(page.getByTestId('streak')).toHaveText('0days in a row')
 
   // It survives a reload (this device's storage).
   await page.reload()
